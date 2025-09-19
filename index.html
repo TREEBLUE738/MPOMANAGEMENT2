@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Status BPMN Process Flow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* Title */
+        .title {
+            text-align: center;
+            color: #7B7FDB;
+            font-size: 38px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+        
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 45px;
+            margin-bottom: 40px;
+            padding: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        /* Process Canvas */
+        .canvas {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: white;
+            margin: 20px 0;
+        }
+        
+        /* Base Shapes */
+        .circle-start {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #4CAF50;
+            border: 3px solid #388E3C;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            position: absolute;
+        }
+        
+        .circle-end {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #EF5350;
+            border: 3px solid #D32F2F;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            position: absolute;
+            text-align: center;
+        }
+        
+        .rectangle-task {
+            background: #5DADE2;
+            border: 2px solid #2E86C1;
+            border-radius: 6px;
+            padding: 10px 15px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            position: absolute;
+            min-width: 100px;
+        }
+        
+        .diamond {
+            width: 65px;
+            height: 65px;
+            background: #FFD54F;
+            border: 3px solid #FFA000;
+            transform: rotate(45deg);
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .diamond-text {
+            transform: rotate(-45deg);
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+            color: #333;
+            line-height: 1.2;
+        }
+        
+        .oval-status {
+            background: #CE93D8;
+            border: 3px solid #AB47BC;
+            border-radius: 20px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            position: absolute;
+            min-width: 120px;
+        }
+        
+        .subtitle {
+            font-size: 9px;
+            font-weight: normal;
+            margin-top: 3px;
+            opacity: 0.95;
+            line-height: 1.2;
+        }
+        
+        /* Arrows */
+        .arrow-horizontal {
+            position: absolute;
+            height: 2px;
+            background: #666;
+        }
+        
+        .arrow-vertical {
+            position: absolute;
+            width: 2px;
+            background: #666;
+        }
+        
+        .arrow-head-right::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: -5px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid #666;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+        }
+        
+        .arrow-head-down::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: -5px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid #666;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+        }
+        
+        .arrow-head-up::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -5px;
+            width: 0;
+            height: 0;
+            border-bottom: 8px solid #666;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+        }
+        
+        .label {
+            position: absolute;
+            font-size: 10px;
+            color: #666;
+            background: white;
+            padding: 2px 4px;
+        }
+        
+        /* Update Languages Button */
+        .button-update {
+            background: #5DADE2;
+            border: 2px solid #2E86C1;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            position: absolute;
+            cursor: pointer;
+        }
+        
+        .button-update:hover {
+            background: #3498DB;
+        }
+        
+        /* Note Box */
+        .note {
+            background: linear-gradient(to right, #F8BBD0, #EC407A, #E91E63);
+            padding: 18px;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            font-size: 14px;
+            margin-top: 30px;
+        }
+        
+        /* Legend Icons */
+        .icon-start {
+            width: 24px;
+            height: 24px;
+            background: #4CAF50;
+            border: 2px solid #388E3C;
+            border-radius: 50%;
+        }
+        
+        .icon-task {
+            width: 28px;
+            height: 18px;
+            background: #5DADE2;
+            border: 2px solid #2E86C1;
+            border-radius: 3px;
+        }
+        
+        .icon-gateway {
+            width: 18px;
+            height: 18px;
+            background: #FFD54F;
+            border: 2px solid #FFA000;
+            transform: rotate(45deg);
+        }
+        
+        .icon-end {
+            width: 24px;
+            height: 24px;
+            background: #EF5350;
+            border: 2px solid #D32F2F;
+            border-radius: 50%;
+        }
+        
+        .icon-status {
+            width: 32px;
+            height: 18px;
+            background: #CE93D8;
+            border: 2px solid #AB47BC;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Order Status BPMN Process Flow</h1>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="icon-start"></div>
+                <span>Start Event (Interpretation Screen)</span>
+            </div>
+            <div class="legend-item">
+                <div class="icon-task"></div>
+                <span>Task/Activity</span>
+            </div>
+            <div class="legend-item">
+                <div class="icon-gateway"></div>
+                <span>Gateway/Decision</span>
+            </div>
+            <div class="legend-item">
+                <div class="icon-end"></div>
+                <span>End Event</span>
+            </div>
+            <div class="legend-item">
+                <div class="icon-status"></div>
+                <span>Status State</span>
+            </div>
+        </div>
+        
+        <div class="canvas">
+            <!-- START -->
+            <div class="circle-start" style="left: -29px; top: 142px; width: 127px; height: 127px; font-size: 9px; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center;">
+                <br>ORDERING FROM:<br>Interpretation screen<br>within Segment Details<br>OR<br>The order is placed directly in ORDER <br>screen<br>
+            </div>
+            
+            <!-- DRAFT Status -->
+            <div class="oval-status" style="left: 100px; top: 165px;">
+                DRAFT
+                <div class="subtitle">Languages/regime<br>selected</div>
+            </div>
+            
+            <!-- Send Email to Presidency -->
+            <div class="rectangle-task" style="left: 250px; top: 170px;">
+                Send Email<br>to Client
+                <div class="subtitle">(Presidency/EEAS)</div>
+                <div class="subtitle">For Approval</div>
+            </div>
+            
+            <!-- Presidency Confirms Gateway -->
+            <div class="diamond" style="left: 400px; top: 160px;">
+                <div class="diamond-text">Client<br>Confirms?</div>
+            </div>
+            
+            <!-- Adjust Draft (when rejected) -->
+            <div class="rectangle-task" style="left: 235px; top: 295px; min-width: 120px;">
+                Adjust Draft
+                <div class="subtitle">Make corrections</div>
+            </div>
+            
+            <!-- MPO Review (moved after Client Confirms) -->
+            <div class="rectangle-task" style="left: 520px; top: 170px; min-width: 110px;">
+                MPO Review
+                <div class="subtitle">HOP Excel PO<br>Review</div>
+            </div>
+            
+            <!-- Send Orders to SCIC/HOP -->
+            <div class="rectangle-task" style="left: 650px; top: 170px;">
+                Send Email<br>to SCIC/HOP
+            </div>
+            
+            <!-- ORDER SENT Status -->
+            <div class="oval-status" style="left: 800px; top: 165px;">
+                ORDER SENT
+                <div class="subtitle">Email sent to provider<br>1.Ordinary Order<br>2.Urgent order<br>with deadline</div>
+            </div>
+            
+            <!-- Provider Response Gateway -->
+            <div class="diamond" style="left: 980px; top: 160px;">
+                <div class="diamond-text">Provider<br>Response?</div>
+            </div>
+            
+            <!-- ORDER CONFIRMED Status -->
+            <div class="oval-status" style="left: 1130px; top: 80px;">
+                ORDER<br>CONFIRMED
+                <div class="subtitle">Provider confirms<br>order</div>
+            </div>
+            
+            <!-- PROVIDER REJECTED Status -->
+            <div class="oval-status" style="left: 1130px; top: 250px;">
+                PROVIDER<br>REJECTED
+                <div class="subtitle">Nothing will be<br>provided</div>
+            </div>
+            
+            <!-- All languages supported Gateway -->
+            <div class="diamond" style="left: 1310px; top: 75px;">
+                <div class="diamond-text">All languages<br>supported?</div>
+            </div>
+            
+            <!-- Update Languages Button -->
+            <div class="button-update" style="left: 1220px; top: -40px;">
+                MPO Update<br>Languages
+                <div class="subtitle">MPO updates</div>
+            </div>
+            
+            <!-- SCIC Update Languages -->
+            <div class="rectangle-task" style="left: 1380px; top: -40px; min-width: 100px;">
+                SCIC Update<br>Languages
+                <div class="subtitle">SCIC updates</div>
+            </div>
+            
+            <!-- Validate -->
+            <div class="rectangle-task" style="left: 1310px; top: 170px; min-width: 80px;">
+                Validate
+            </div>
+            
+            <!-- Delete -->
+            <div class="rectangle-task" style="left: 1310px; top: 270px; min-width: 80px;">
+                Delete
+            </div>
+            
+            <!-- END (Validated) -->
+            <div class="circle-end" style="left: 1450px; top: 170px;">
+                END
+            </div>
+            <div class="label" style="left: 1430px; top: 225px; background: transparent; color: #666; text-align: center; width: 100px; font-size: 9px;">
+                The order is no longer displayed or color/label change
+            </div>
+            
+            <!-- END (Deleted) -->
+            <div class="circle-end" style="left: 1450px; top: 270px;">
+                END
+            </div>
+            <div class="label" style="left: 1430px; top: 335px; background: transparent; color: #666; text-align: center; width: 100px; font-size: 9px;">
+                The order is no longer displayed or color/label change
+            </div>
+            
+            <!-- Arrows -->
+            <!-- START to DRAFT -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 100px; top: 197px; width: 0px;"></div>
+            
+            <!-- DRAFT to Send Email to Presidency -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 220px; top: 195px; width: 30px;"></div>
+            
+            <!-- Send Email to Presidency to Gateway -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 360px; top: 195px; width: 40px;"></div>
+            
+            <!-- Gateway to Adjust Draft (Rejected) -->
+            <div class="arrow-vertical arrow-head-down" style="left: 432px; top: 235px; height: 55px;"></div>
+            <div class="label" style="left: 440px; top: 240px;">Rejected</div>
+            
+            <!-- Adjust Draft arrow pointing left -->
+            <div class="arrow-horizontal" style="left: 295px; top: 305px; width: 110px;">
+                <div style="position: absolute; left: -8px; top: -5px; width: 0; height: 0; border-right: 8px solid #666; border-top: 6px solid transparent; border-bottom: 6px solid transparent;"></div>
+            </div>
+            
+            <!-- Curved arrow from Adjust Draft back to DRAFT -->
+            <svg style="position: absolute; left: 165px; top: 195px; width: 130px; height: 115px; pointer-events: none;">
+                <path d="M 120 110 Q 60 110 30 80 Q 0 50 0 0" stroke="#666" stroke-width="2" fill="none" />
+                <polygon points="0,-3 -5,8 5,8" fill="#666" transform="translate(0,0)" />
+            </svg>
+            <div class="label" style="left: 175px; top: 260px; font-size: 9px;">After adjustment</div>
+            
+            <!-- Gateway to MPO Review (Confirmed) -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 465px; top: 195px; width: 55px;"></div>
+            <div class="label" style="left: 475px; top: 175px;">Confirmed</div>
+            
+            <!-- MPO Review to Send Email to SCIC/HOP -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 630px; top: 195px; width: 20px;"></div>
+            
+            <!-- Send Email to ORDER SENT -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 750px; top: 195px; width: 50px;"></div>
+            
+            <!-- ORDER SENT to Provider Gateway -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 920px; top: 195px; width: 60px;"></div>
+            
+            <!-- Provider Gateway to ORDER CONFIRMED -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 1045px; top: 150px; width: 85px; transform: rotate(-25deg); transform-origin: left center;"></div>
+            <div class="label" style="left: 1060px; top: 125px;">Confirmed</div>
+            
+            <!-- Provider Gateway to PROVIDER REJECTED -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 1045px; top: 240px; width: 85px; transform: rotate(25deg); transform-origin: left center;"></div>
+            <div class="label" style="left: 1060px; top: 245px;">Rejected</div>
+            
+            <!-- ORDER CONFIRMED to Languages Gateway -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 1250px; top: 108px; width: 60px;"></div>
+            
+            <!-- Languages Gateway to Update (No) -->
+            <div class="arrow-vertical arrow-head-up" style="left: 1342px; top: 35px; height: 40px;"></div>
+            <div class="label" style="left: 1295px; top: 45px;">No - needs update</div>
+            
+            <!-- Branch arrows to MPO and SCIC -->
+            <div class="arrow-horizontal" style="left: 1270px; top: 35px; width: 72px;">
+                <div style="position: absolute; left: -8px; top: -5px; width: 0; height: 0; border-right: 8px solid #666; border-top: 6px solid transparent; border-bottom: 6px solid transparent;"></div>
+            </div>
+            <div class="arrow-horizontal arrow-head-right" style="left: 1342px; top: 35px; width: 38px;"></div>
+            <div class="label" style="left: 1240px; top: 38px; font-size: 9px;">MPO</div>
+            <div class="label" style="left: 1385px; top: 38px; font-size: 9px;">SCIC</div>
+            
+            <!-- Update loops back to Gateway -->
+            <svg style="position: absolute; left: 1260px; top: 35px; width: 230px; height: 50px;">
+                <!-- MPO loop back -->
+                <path d="M 10 0 Q -10 30 82 40" stroke="#666" stroke-width="2" fill="none" />
+                <!-- SCIC loop back -->
+                <path d="M 170 0 Q 190 30 82 40" stroke="#666" stroke-width="2" fill="none" />
+            </svg>
+            
+            <!-- Languages Gateway to Validate (Yes) -->
+            <div class="arrow-vertical arrow-head-down" style="left: 1342px; top: 140px; height: 30px;"></div>
+            <div class="label" style="left: 1350px; top: 145px;">Yes</div>
+            
+            <!-- Validate to END -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 1390px; top: 195px; width: 60px;"></div>
+            
+            <!-- PROVIDER REJECTED to Delete -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 1250px; top: 295px; width: 60px;"></div>
+            
+            <!-- Delete to END -->
+            <div class="arrow-horizontal arrow-head-right" style="left: 1390px; top: 295px; width: 60px;"></div>
+        </div>
+        
+        <div class="note">
+            <strong>Note:</strong> After the client (Presidency/EEAS) confirms the order, MPO reviews the HOP Excel PO before sending to providers. If the Presidency initially rejects, adjustments are made in the Draft state and resubmitted. After adjustments, the Presidency will confirm. Both MPO and SCIC can update languages when needed. Orders require both Presidency and Provider confirmation to proceed. After validation or deletion, orders are no longer visible in the system UI.
+<br><br>
+<br><strong>HOP order contains: MPO sends operational PO (Excel), while Finance/Procurement team sends financial PO and again operational PO (Excel)
+<br><strong>SCIC order contains: Provisional List<br> 
+        </div>
+    </div>
+    
+    <script>
+        // Add hover effects
+        const nodes = document.querySelectorAll('.circle-start, .circle-end, .rectangle-task, .diamond, .oval-status, .button-update');
+        
+        nodes.forEach(node => {
+            node.addEventListener('mouseenter', function() {
+                this.style.filter = 'brightness(1.1)';
+                this.style.cursor = 'pointer';
+            });
+            
+            node.addEventListener('mouseleave', function() {
+                this.style.filter = 'brightness(1)';
+            });
+        });
+        
+        // Update Languages button functionality
+        document.querySelector('.button-update').addEventListener('click', function() {
+            alert('Update Languages - MPO updates functionality');
+        });
+        
+        // SCIC Update functionality
+        const scicUpdate = document.querySelectorAll('.rectangle-task');
+        scicUpdate.forEach(task => {
+            if (task.innerHTML.includes('SCIC Update')) {
+                task.addEventListener('click', function() {
+                    alert('Update Languages - SCIC updates functionality');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
